@@ -1,0 +1,6 @@
+{
+  "name": "Epistolario — Estudio de Cartas Interactivas",
+  "description": "Studios Star v5.5: estudio creativo, Empresas, video y animación IA, cartas interactivas, permisos nativos y notificaciones enviables.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

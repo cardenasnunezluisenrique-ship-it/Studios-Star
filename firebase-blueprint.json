@@ -1,0 +1,596 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil privado del usuario autenticado en Studios Star.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "acceptedTermsVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "acceptedTermsAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aiVideosUsed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "aiVideosMonthKey": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "maxLength": 7
+        },
+        "planId": {
+          "type": "string",
+          "enum": [
+            "basico",
+            "pro",
+            "elite",
+            "video_clips",
+            "animacion_ia",
+            "audio_piano",
+            "cartas_gala",
+            "empresas"
+          ]
+        },
+        "requestedPlanId": {
+          "type": "string",
+          "enum": [
+            "pro",
+            "elite",
+            "video_clips",
+            "animacion_ia",
+            "audio_piano",
+            "cartas_gala",
+            "empresas"
+          ]
+        },
+        "requestedPlanAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "planUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "aiStyleProfile": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "RemoteLetter": {
+      "title": "RemoteLetter",
+      "description": "Carta interactiva publicada en la nube con seguimiento de apertura y edición a distancia.",
+      "type": "object",
+      "properties": {
+        "letterId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "recipient": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sender": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "opened"]
+        },
+        "openCount": {
+          "type": "integer"
+        },
+        "firstOpenedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastOpenedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "lastReaction": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "letterData": {
+          "type": "object",
+          "description": "Mapa nativo con el contenido multipágina del archivo epistolar, estilo, música, animaciones, stickers y botones interactivos."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "letterId",
+        "ownerUid",
+        "title",
+        "recipient",
+        "sender",
+        "status",
+        "openCount",
+        "lastReaction",
+        "letterData",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Registro de administrador delegado autorizado para gestionar Studios Star.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "label", "addedBy", "createdAt", "updatedAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Configuración global de Studios Star editable en vivo por administradores: banner de novedades, mantenimiento y módulos activos.",
+      "type": "object",
+      "properties": {
+        "configId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "bannerEnabled": {
+          "type": "boolean"
+        },
+        "bannerType": {
+          "type": "string",
+          "enum": ["info", "release", "warning"]
+        },
+        "bannerTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "bannerMessage": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "releaseVersion": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "releaseNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "maintenanceMode": {
+          "type": "boolean"
+        },
+        "maintenanceMessage": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "aiGlobalEnabled": {
+          "type": "boolean"
+        },
+        "cloudPublishEnabled": {
+          "type": "boolean"
+        },
+        "imageStudioEnabled": {
+          "type": "boolean"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "configId",
+        "bannerEnabled",
+        "bannerType",
+        "bannerTitle",
+        "bannerMessage",
+        "releaseVersion",
+        "releaseNotes",
+        "maintenanceMode",
+        "maintenanceMessage",
+        "aiGlobalEnabled",
+        "cloudPublishEnabled",
+        "imageStudioEnabled",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "NequiPaymentRequest": {
+      "title": "NequiPaymentRequest",
+      "description": "Comprobante de transferencia directa a Nequi enviado por el usuario para aprobación del administrador.",
+      "type": "object",
+      "properties": {
+        "paymentId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "planId": {
+          "type": "string",
+          "enum": [
+            "pro",
+            "elite",
+            "video_clips",
+            "animacion_ia",
+            "audio_piano",
+            "cartas_gala",
+            "empresas"
+          ]
+        },
+        "amountCop": {
+          "type": "integer"
+        },
+        "destinationNequi": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 15,
+          "pattern": "^3016217435$"
+        },
+        "senderPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^3[0-9]{9}$"
+        },
+        "referenceCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 60
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "reviewedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "reviewedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "paymentId",
+        "uid",
+        "userEmail",
+        "userName",
+        "planId",
+        "amountCop",
+        "destinationNequi",
+        "senderPhone",
+        "referenceCode",
+        "status",
+        "reviewedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BotConfig": {
+      "title": "BotConfig",
+      "description": "Configuración global del Bot Autopilot y Bot de Discord para aprobar tareas, responder consultas y programar avisos mientras el administrador está ausente.",
+      "type": "object",
+      "properties": {
+        "configId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "autopilotEnabled": {
+          "type": "boolean"
+        },
+        "autoApproveNequi": {
+          "type": "boolean"
+        },
+        "autoApprovePlanRequests": {
+          "type": "boolean"
+        },
+        "autoModerateLetters": {
+          "type": "boolean"
+        },
+        "discordBotEnabled": {
+          "type": "boolean"
+        },
+        "maxAutoApproveCop": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "awayMessage": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "configId",
+        "autopilotEnabled",
+        "autoApproveNequi",
+        "autoApprovePlanRequests",
+        "autoModerateLetters",
+        "discordBotEnabled",
+        "maxAutoApproveCop",
+        "awayMessage",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "BotApprovalLog": {
+      "title": "BotApprovalLog",
+      "description": "Bitácora de decisiones automáticas ejecutadas por el Bot Autopilot, Bot de Discord o revisadas por administración.",
+      "type": "object",
+      "properties": {
+        "logId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "nequi_payment",
+            "letter_moderation",
+            "plan_request",
+            "discord_command",
+            "discord_webhook",
+            "discord_scheduled",
+            "app_notification"
+          ]
+        },
+        "decision": {
+          "type": "string",
+          "enum": ["approved", "flagged", "replied", "reconciled"]
+        },
+        "actor": {
+          "type": "string",
+          "enum": ["bot_autopilot", "bot_discord", "admin"]
+        },
+        "targetId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["logId", "category", "decision", "actor", "targetId", "summary", "createdAt"]
+    },
+    "FriendContact": {
+      "title": "FriendContact",
+      "description": "Contacto de amigo o destinatario frecuente guardado en la libreta privada del usuario.",
+      "type": "object",
+      "properties": {
+        "friendId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "nickname": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "emailOrHandle": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["amigo", "familia", "gamer", "pareja", "trabajo"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "friendId",
+        "ownerUid",
+        "name",
+        "category",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Perfiles privados de cuentas registradas con Google o correo electrónico."
+    },
+    "/users/{userId}/friends/{friendId}": {
+      "schema": {
+        "$ref": "#/entities/FriendContact"
+      },
+      "description": "Lista privada de amigos y destinatarios frecuentes del usuario para enviar cartas rápidas."
+    },
+    "/letters/{letterId}": {
+      "schema": {
+        "$ref": "#/entities/RemoteLetter"
+      },
+      "description": "Cartas interactivas sincronizadas en tiempo real con estado de apertura y edición remota."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Administradores delegados autorizados para acceder a la consola de administración."
+    },
+    "/app_config/{configId}": {
+      "schema": {
+        "$ref": "#/entities/AppConfig"
+      },
+      "description": "Configuración global de la aplicación, avisos de actualización y control de módulos."
+    },
+    "/nequi_payments/{paymentId}": {
+      "schema": {
+        "$ref": "#/entities/NequiPaymentRequest"
+      },
+      "description": "Comprobantes de pagos directos a Nequi (3016217435) pendientes o revisados por administración."
+    },
+    "/bot_config/{configId}": {
+      "schema": {
+        "$ref": "#/entities/BotConfig"
+      },
+      "description": "Políticas de automatización del Bot Autopilot y Bot de consultas WhatsApp."
+    },
+    "/bot_logs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/BotApprovalLog"
+      },
+      "description": "Registro de aprobaciones y moderaciones realizadas por el Bot mientras el administrador está ausente."
+    }
+  }
+}

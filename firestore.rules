@@ -1,0 +1,754 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 4 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'cardenasnunezluisenrique@gmail.com';
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function userPlanLimit(data) {
+      return (!('planId' in data) || data.planId == 'basico')
+        ? 10
+        : ((data.planId == 'audio_piano' || data.planId == 'cartas_gala')
+          ? 25
+          : (data.planId == 'pro'
+            ? 100
+            : (data.planId == 'video_clips' ? 150 : 10000)));
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'acceptedTermsVersion',
+          'acceptedTermsAt',
+          'aiVideosUsed',
+          'aiVideosMonthKey',
+          'planId',
+          'requestedPlanId',
+          'requestedPlanAt',
+          'planUpdatedAt',
+          'aiStyleProfile',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.email is string
+        && data.email.size() <= 160
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && (!('acceptedTermsVersion' in data) || (data.acceptedTermsVersion is string && data.acceptedTermsVersion.size() >= 1 && data.acceptedTermsVersion.size() <= 40))
+        && (!('acceptedTermsAt' in data) || data.acceptedTermsAt is timestamp)
+        && (!('aiVideosUsed' in data) || (data.aiVideosUsed is int && data.aiVideosUsed >= 0 && data.aiVideosUsed <= 10000))
+        && (!('aiVideosMonthKey' in data) || (data.aiVideosMonthKey is string && data.aiVideosMonthKey.size() == 7 && data.aiVideosMonthKey.matches('^[0-9]{4}-[0-9]{2}$')))
+        && (!('planId' in data) || (data.planId == 'basico' || data.planId == 'pro' || data.planId == 'elite' || data.planId == 'video_clips' || data.planId == 'animacion_ia' || data.planId == 'audio_piano' || data.planId == 'cartas_gala' || data.planId == 'empresas'))
+        && (!('requestedPlanId' in data) || (data.requestedPlanId == 'pro' || data.requestedPlanId == 'elite' || data.requestedPlanId == 'video_clips' || data.requestedPlanId == 'animacion_ia' || data.requestedPlanId == 'audio_piano' || data.requestedPlanId == 'cartas_gala' || data.requestedPlanId == 'empresas'))
+        && (!('requestedPlanAt' in data) || data.requestedPlanAt is timestamp)
+        && (!('planUpdatedAt' in data) || data.planUpdatedAt is timestamp)
+        && (!('aiStyleProfile' in data) || (data.aiStyleProfile is string && data.aiStyleProfile.size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLetterMap(letterMap) {
+      return letterMap is map
+        && letterMap.keys().size() <= 40
+        && letterMap.keys().hasAll([
+          'recipient',
+          'sender',
+          'body',
+          'paperTheme',
+          'fontFamily',
+          'sealColor'
+        ])
+        && letterMap.recipient is string
+        && letterMap.recipient.size() <= 100
+        && letterMap.sender is string
+        && letterMap.sender.size() <= 100
+        && letterMap.body is string
+        && letterMap.body.size() <= 25000
+        && letterMap.paperTheme is string
+        && letterMap.paperTheme.size() <= 40
+        && letterMap.fontFamily is string
+        && letterMap.fontFamily.size() <= 40
+        && letterMap.sealColor is string
+        && letterMap.sealColor.size() <= 40
+        && (!('customImageDataUrl' in letterMap) || (letterMap.customImageDataUrl is string && letterMap.customImageDataUrl.size() <= 350000));
+    }
+
+    function isValidRemoteLetter(data) {
+      return data.keys().hasAll([
+        'letterId',
+        'ownerUid',
+        'title',
+        'recipient',
+        'sender',
+        'status',
+        'openCount',
+        'firstOpenedAt',
+        'lastOpenedAt',
+        'lastReaction',
+        'letterData',
+        'createdAt',
+        'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'letterId',
+          'ownerUid',
+          'title',
+          'recipient',
+          'sender',
+          'status',
+          'openCount',
+          'firstOpenedAt',
+          'lastOpenedAt',
+          'lastReaction',
+          'letterData',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.letterId)
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 120
+        && data.recipient is string
+        && data.recipient.size() >= 1
+        && data.recipient.size() <= 100
+        && data.sender is string
+        && data.sender.size() >= 1
+        && data.sender.size() <= 100
+        && (data.status == 'sent' || data.status == 'opened')
+        && data.openCount is int
+        && data.openCount >= 0
+        && data.openCount <= 100000
+        && (data.firstOpenedAt == null || data.firstOpenedAt is timestamp)
+        && (data.lastOpenedAt == null || data.lastOpenedAt is timestamp)
+        && data.lastReaction is string
+        && data.lastReaction.size() <= 100
+        && isValidLetterMap(data.letterData)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['uid', 'email', 'label', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'label', 'addedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string
+        && data.email.size() <= 160
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 80
+        && data.addedBy is string
+        && data.addedBy.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+        'configId',
+        'bannerEnabled',
+        'bannerType',
+        'bannerTitle',
+        'bannerMessage',
+        'releaseVersion',
+        'releaseNotes',
+        'maintenanceMode',
+        'maintenanceMessage',
+        'aiGlobalEnabled',
+        'cloudPublishEnabled',
+        'imageStudioEnabled',
+        'updatedBy',
+        'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'configId',
+          'bannerEnabled',
+          'bannerType',
+          'bannerTitle',
+          'bannerMessage',
+          'releaseVersion',
+          'releaseNotes',
+          'maintenanceMode',
+          'maintenanceMessage',
+          'aiGlobalEnabled',
+          'cloudPublishEnabled',
+          'imageStudioEnabled',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isValidId(data.configId)
+        && data.configId.size() <= 40
+        && data.bannerEnabled is bool
+        && (data.bannerType == 'info' || data.bannerType == 'release' || data.bannerType == 'warning')
+        && data.bannerTitle is string
+        && data.bannerTitle.size() <= 120
+        && data.bannerMessage is string
+        && data.bannerMessage.size() <= 500
+        && data.releaseVersion is string
+        && data.releaseVersion.size() <= 40
+        && data.releaseNotes is string
+        && data.releaseNotes.size() <= 2000
+        && data.maintenanceMode is bool
+        && data.maintenanceMessage is string
+        && data.maintenanceMessage.size() <= 400
+        && data.aiGlobalEnabled is bool
+        && data.cloudPublishEnabled is bool
+        && data.imageStudioEnabled is bool
+        && data.updatedBy is string
+        && data.updatedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNequiPayment(data) {
+      return data.keys().hasAll([
+        'paymentId',
+        'uid',
+        'userEmail',
+        'userName',
+        'planId',
+        'amountCop',
+        'destinationNequi',
+        'senderPhone',
+        'referenceCode',
+        'status',
+        'reviewedBy',
+        'reviewedAt',
+        'createdAt',
+        'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'paymentId',
+          'uid',
+          'userEmail',
+          'userName',
+          'planId',
+          'amountCop',
+          'destinationNequi',
+          'senderPhone',
+          'referenceCode',
+          'status',
+          'reviewedBy',
+          'reviewedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.paymentId)
+        && data.paymentId.size() <= 64
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userEmail is string
+        && data.userEmail.size() <= 160
+        && data.userName is string
+        && data.userName.size() >= 1
+        && data.userName.size() <= 100
+        && (data.planId == 'pro' || data.planId == 'elite' || data.planId == 'video_clips' || data.planId == 'animacion_ia' || data.planId == 'audio_piano' || data.planId == 'cartas_gala' || data.planId == 'empresas')
+        && data.amountCop is int
+        && ((data.planId == 'pro' && data.amountCop == 10000) || ((data.planId == 'audio_piano' || data.planId == 'cartas_gala') && data.amountCop == 15000) || (data.planId == 'elite' && data.amountCop == 25000) || (data.planId == 'video_clips' && data.amountCop == 29990) || (data.planId == 'animacion_ia' && data.amountCop == 40000) || (data.planId == 'empresas' && data.amountCop == 50000))
+        && data.destinationNequi is string
+        && data.destinationNequi == '3016217435'
+        && data.senderPhone is string
+        && data.senderPhone.size() == 10
+        && data.senderPhone.matches('^3[0-9]{9}$')
+        && data.referenceCode is string
+        && data.referenceCode.size() >= 3
+        && data.referenceCode.size() <= 60
+        && (data.status == 'pending' || data.status == 'approved' || data.status == 'rejected')
+        && data.reviewedBy is string
+        && data.reviewedBy.size() <= 160
+        && (data.reviewedAt == null || data.reviewedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBotConfig(data) {
+      return data.keys().hasAll([
+        'configId',
+        'autopilotEnabled',
+        'autoApproveNequi',
+        'autoApprovePlanRequests',
+        'autoModerateLetters',
+        'discordBotEnabled',
+        'maxAutoApproveCop',
+        'awayMessage',
+        'updatedBy',
+        'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'configId',
+          'autopilotEnabled',
+          'autoApproveNequi',
+          'autoApprovePlanRequests',
+          'autoModerateLetters',
+          'discordBotEnabled',
+          'maxAutoApproveCop',
+          'awayMessage',
+          'updatedBy',
+          'updatedAt'
+        ])
+        && isValidId(data.configId)
+        && data.configId.size() <= 40
+        && data.autopilotEnabled is bool
+        && data.autoApproveNequi is bool
+        && data.autoApprovePlanRequests is bool
+        && data.autoModerateLetters is bool
+        && data.discordBotEnabled is bool
+        && data.maxAutoApproveCop is int
+        && data.maxAutoApproveCop >= 0
+        && data.maxAutoApproveCop <= 50000
+        && data.awayMessage is string
+        && data.awayMessage.size() <= 400
+        && data.updatedBy is string
+        && data.updatedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBotLog(data) {
+      return data.keys().hasAll([
+        'logId',
+        'category',
+        'decision',
+        'actor',
+        'targetId',
+        'summary',
+        'createdAt'
+      ])
+        && data.keys().hasOnly([
+          'logId',
+          'category',
+          'decision',
+          'actor',
+          'targetId',
+          'summary',
+          'createdAt'
+        ])
+        && isValidId(data.logId)
+        && data.logId.size() <= 64
+        && (data.category == 'nequi_payment' || data.category == 'letter_moderation' || data.category == 'plan_request' || data.category == 'discord_command' || data.category == 'discord_webhook' || data.category == 'discord_scheduled' || data.category == 'app_notification')
+        && (data.decision == 'approved' || data.decision == 'flagged' || data.decision == 'replied' || data.decision == 'reconciled')
+        && (data.actor == 'bot_autopilot' || data.actor == 'bot_discord' || data.actor == 'admin')
+        && data.targetId is string
+        && data.targetId.size() <= 128
+        && data.summary is string
+        && data.summary.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFriendContact(data) {
+      return data.keys().hasAll([
+        'friendId',
+        'ownerUid',
+        'name',
+        'category',
+        'favorite',
+        'createdAt',
+        'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'friendId',
+          'ownerUid',
+          'name',
+          'nickname',
+          'emailOrHandle',
+          'category',
+          'note',
+          'favorite',
+          'accentColor',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.friendId)
+        && data.friendId.size() <= 64
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 100
+        && (!('nickname' in data) || (data.nickname is string && data.nickname.size() <= 60))
+        && (!('emailOrHandle' in data) || (data.emailOrHandle is string && data.emailOrHandle.size() <= 160))
+        && (data.category == 'amigo' || data.category == 'familia' || data.category == 'gamer' || data.category == 'pareja' || data.category == 'trabajo')
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && data.favorite is bool
+        && (!('accentColor' in data) || (data.accentColor is string && data.accentColor.size() <= 20))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().uid == request.auth.uid
+        && (!('planId' in incoming()) || incoming().planId == 'basico')
+        && !('planUpdatedAt' in incoming())
+        && (!('acceptedTermsAt' in incoming()) || incoming().acceptedTermsAt == request.time)
+        && (!('requestedPlanAt' in incoming()) || incoming().requestedPlanAt == request.time)
+        && (!('aiVideosUsed' in incoming()) || (incoming().aiVideosUsed is int && incoming().aiVideosUsed >= 0 && incoming().aiVideosUsed <= 1))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Verified owner updates own profile, terms, style training, plan request, or monthly video quota
+          (
+            isOwner(userId)
+            && incoming().uid == request.auth.uid
+            && (!('acceptedTermsAt' in incoming().diff(existing()).affectedKeys()) || incoming().acceptedTermsAt == request.time)
+            && (!('requestedPlanAt' in incoming().diff(existing()).affectedKeys()) || incoming().requestedPlanAt == request.time)
+            && (
+              (
+                !('aiVideosUsed' in incoming().diff(existing()).affectedKeys())
+                && !('aiVideosMonthKey' in incoming().diff(existing()).affectedKeys())
+              )
+              || (
+                incoming().aiVideosUsed is int
+                && incoming().aiVideosUsed <= userPlanLimit(existing())
+                && (
+                  ('aiVideosMonthKey' in existing() && 'aiVideosMonthKey' in incoming() && incoming().aiVideosMonthKey != existing().aiVideosMonthKey)
+                    ? (incoming().aiVideosUsed == 1)
+                    : (
+                      ('aiVideosUsed' in existing())
+                        ? (incoming().aiVideosUsed == existing().aiVideosUsed + 1 && existing().aiVideosUsed < userPlanLimit(existing()))
+                        : (incoming().aiVideosUsed == 1)
+                    )
+                )
+              )
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName',
+              'email',
+              'photoURL',
+              'acceptedTermsVersion',
+              'acceptedTermsAt',
+              'aiVideosUsed',
+              'aiVideosMonthKey',
+              'requestedPlanId',
+              'requestedPlanAt',
+              'aiStyleProfile',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Verified Admin assigns/updates plan tier or resets monthly video usage
+          (
+            isAdmin()
+            && (!('planUpdatedAt' in incoming().diff(existing()).affectedKeys()) || incoming().planUpdatedAt == request.time)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'planId',
+              'planUpdatedAt',
+              'requestedPlanId',
+              'aiVideosUsed',
+              'aiVideosMonthKey',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /users/{userId}/friends/{friendId} {
+      allow get: if isVerifiedUser() && isValidId(userId) && isValidId(friendId) && isOwner(userId);
+      allow list: if isVerifiedUser() && isValidId(userId) && isOwner(userId);
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(friendId)
+        && isOwner(userId)
+        && isValidFriendContact(incoming())
+        && incoming().friendId == friendId
+        && incoming().ownerUid == userId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(friendId)
+        && isOwner(userId)
+        && isValidFriendContact(incoming())
+        && incoming().friendId == existing().friendId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'nickname',
+          'emailOrHandle',
+          'category',
+          'note',
+          'favorite',
+          'accentColor',
+          'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(userId) && isValidId(friendId) && isOwner(userId);
+    }
+
+    match /letters/{letterId} {
+      // Single-document get via unguessable link ID; zero PII stored in letters
+      allow get: if isValidId(letterId);
+      // Owner-only or Admin list query enforcement
+      allow list: if isAdmin() || (isSignedIn() && resource.data.ownerUid == request.auth.uid);
+
+      allow create: if isVerifiedUser()
+        && isValidId(letterId)
+        && isValidRemoteLetter(incoming())
+        && incoming().letterId == letterId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status == 'sent'
+        && incoming().openCount == 0
+        && incoming().firstOpenedAt == null
+        && incoming().lastOpenedAt == null
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(letterId)
+        && isValidRemoteLetter(incoming())
+        && incoming().letterId == existing().letterId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Verified Owner remotely modifies letter content/design
+          (
+            isVerifiedUser()
+            && existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'recipient',
+              'sender',
+              'letterData',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Action 2: Verified Admin manages content or resets tracking counters
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title',
+              'recipient',
+              'sender',
+              'letterData',
+              'status',
+              'openCount',
+              'firstOpenedAt',
+              'lastOpenedAt',
+              'lastReaction',
+              'updatedAt'
+            ])
+          )
+          ||
+          // Action 3: Recipient opens the sealed letter or leaves a reaction stamp
+          (
+            incoming().status == 'opened'
+            && incoming().openCount >= existing().openCount
+            && incoming().openCount <= existing().openCount + 1
+            && incoming().lastOpenedAt == request.time
+            && (
+              existing().firstOpenedAt == null
+                ? incoming().firstOpenedAt == request.time
+                : incoming().firstOpenedAt == existing().firstOpenedAt
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status',
+              'openCount',
+              'firstOpenedAt',
+              'lastOpenedAt',
+              'lastReaction',
+              'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(letterId)
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && ((isSignedIn() && request.auth.uid == adminUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().uid == adminUid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(adminUid)
+        && isValidAdminRecord(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email',
+          'label',
+          'addedBy',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    match /app_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && isValidAppConfig(incoming())
+        && incoming().configId == configId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && isValidAppConfig(incoming())
+        && incoming().configId == existing().configId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'bannerEnabled',
+          'bannerType',
+          'bannerTitle',
+          'bannerMessage',
+          'releaseVersion',
+          'releaseNotes',
+          'maintenanceMode',
+          'maintenanceMessage',
+          'aiGlobalEnabled',
+          'cloudPublishEnabled',
+          'imageStudioEnabled',
+          'updatedBy',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /nequi_payments/{paymentId} {
+      allow get: if isVerifiedUser()
+        && isValidId(paymentId)
+        && (existing().uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.uid == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(paymentId)
+        && isValidNequiPayment(incoming())
+        && incoming().paymentId == paymentId
+        && incoming().uid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().reviewedBy == ''
+        && incoming().reviewedAt == null
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(paymentId)
+        && isValidNequiPayment(incoming())
+        && existing().status == 'pending'
+        && (incoming().status == 'approved' || incoming().status == 'rejected')
+        && incoming().paymentId == existing().paymentId
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().reviewedAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'reviewedBy',
+          'reviewedAt',
+          'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isAdmin() && isValidId(paymentId);
+    }
+
+    match /bot_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && isValidBotConfig(incoming())
+        && incoming().configId == configId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && isValidBotConfig(incoming())
+        && incoming().configId == existing().configId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'autopilotEnabled',
+          'autoApproveNequi',
+          'autoApprovePlanRequests',
+          'autoModerateLetters',
+          'discordBotEnabled',
+          'whatsappBotEnabled',
+          'maxAutoApproveCop',
+          'awayMessage',
+          'updatedBy',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /bot_logs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(logId)
+        && isValidBotLog(incoming())
+        && incoming().logId == logId
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+  }
+}

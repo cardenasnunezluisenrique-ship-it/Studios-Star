@@ -1,0 +1,251 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif-editorial: 'Cormorant Garamond', Georgia, serif;
+    --font-sans-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono-tabular: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans-ui);
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif-editorial);
+}
+
+.font-ui {
+  font-family: var(--font-sans-ui);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono-tabular);
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+/* European Letter Fonts */
+.letter-font-cormorant {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.letter-font-playfair {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.letter-font-ebgaramond {
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+.letter-font-lora {
+  font-family: 'Lora', Georgia, serif;
+}
+
+.letter-font-fraunces {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.letter-font-greatvibes {
+  font-family: 'Great Vibes', cursive;
+}
+
+.letter-font-cinzel {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+/* American Letter Fonts */
+.letter-font-sacramento {
+  font-family: 'Sacramento', cursive;
+}
+
+.letter-font-pacifico {
+  font-family: 'Pacifico', cursive;
+}
+
+.letter-font-librebaskerville {
+  font-family: 'Libre Baskerville', Georgia, serif;
+}
+
+.letter-font-dancing {
+  font-family: 'Dancing Script', cursive;
+}
+
+.letter-font-caveat {
+  font-family: 'Caveat', cursive;
+}
+
+.letter-font-typewriter {
+  font-family: 'Special Elite', monospace;
+}
+
+.letter-font-jakarta {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Asian-Inspired & CJK-Ready Letter Fonts */
+.letter-font-shippori {
+  font-family: 'Shippori Mincho', 'Noto Serif JP', Georgia, serif;
+}
+
+.letter-font-zenmaru {
+  font-family: 'Zen Maru Gothic', 'Plus Jakarta Sans', sans-serif;
+}
+
+.letter-font-notoserifjp {
+  font-family: 'Noto Serif JP', Georgia, serif;
+}
+
+.letter-font-nanum {
+  font-family: 'Nanum Myeongjo', Georgia, serif;
+}
+
+.letter-font-kaushan {
+  font-family: 'Kaushan Script', cursive;
+}
+
+/* Paper Surface Textures */
+.paper-grain {
+  background-image: radial-gradient(rgba(20, 18, 15, 0.042) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+.paper-lined {
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(120, 110, 95, 0.13) 32px);
+  background-size: 100% 32px;
+}
+
+.paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(120, 110, 95, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 110, 95, 0.09) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.paper-linen {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120, 110, 95, 0.045) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, rgba(120, 110, 95, 0.04) 0 1px, transparent 1px 5px);
+}
+
+.paper-parchment {
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(168, 134, 82, 0.09), transparent 55%),
+    radial-gradient(ellipse at 85% 88%, rgba(140, 102, 54, 0.1), transparent 55%),
+    radial-gradient(rgba(90, 72, 48, 0.035) 1px, transparent 0);
+  background-size: 100% 100%, 100% 100%, 22px 22px;
+}
+
+/* 3D envelope perspective utilities */
+.envelope-perspective {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+}
+
+/* Custom subtle scrollbar for studio panel */
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(23, 22, 20, 0.14);
+  border-radius: 9999px;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(23, 22, 20, 0.25);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Global App UI Font Selection */
+[data-ui-font="plus_jakarta"] {
+  --font-sans-ui: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+[data-ui-font="zen_maru"] {
+  --font-sans-ui: 'Zen Maru Gothic', 'Plus Jakarta Sans', sans-serif;
+}
+[data-ui-font="lora"] {
+  --font-sans-ui: 'Lora', Georgia, serif;
+}
+[data-ui-font="eb_garamond"] {
+  --font-sans-ui: 'EB Garamond', Georgia, serif;
+}
+[data-ui-font="fraunces"] {
+  --font-sans-ui: 'Fraunces', Georgia, serif;
+}
+[data-ui-font="jetbrains"] {
+  --font-sans-ui: 'JetBrains Mono', monospace;
+}
+
+@keyframes navidadSnowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  88% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(24px, 105vh, 0);
+    opacity: 0;
+  }
+}
+
+.navidad-flake {
+  animation: navidadSnowfall linear infinite;
+  will-change: transform, opacity;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  .print-letter-container {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
