@@ -1,0 +1,61 @@
+plugins {
+    id 'com.android.application'
+}
+
+def appConfig = [
+    applicationId: 'com.studiosstar.app',
+    hostName: 'appassets.androidplatform.net',
+    apiOrigin: 'https://ais-pre-k3hnyzzkvjgkm7ywscypt7-567722766603.us-west1.run.app',
+    devHostName: 'ais-dev-k3hnyzzkvjgkm7ywscypt7-567722766603.us-west1.run.app',
+    launchPath: '/index.html',
+    name: 'Studios Star — Cartas Interactivas',
+    launcherName: 'Studios Star',
+    themeColor: '#F6F4EF',
+    navigationColor: '#F6F4EF',
+    backgroundColor: '#F6F0E4',
+]
+
+android {
+    compileSdkVersion 36
+    namespace "com.studiosstar.app"
+
+    defaultConfig {
+        applicationId appConfig.applicationId
+        minSdkVersion 24
+        targetSdkVersion 36
+        versionCode 8
+        versionName "5.5.0"
+
+        resValue "string", "appName", appConfig.name
+        resValue "string", "launcherName", appConfig.launcherName
+        resValue "string", "launchUrl", "https://" + appConfig.hostName + appConfig.launchPath
+        resValue "string", "apiOrigin", appConfig.apiOrigin
+        resValue "string", "hostName", appConfig.hostName
+        resValue "string", "devHostName", appConfig.devHostName
+        resValue "string", "providerAuthority", appConfig.applicationId + '.fileprovider'
+
+        resValue "color", "colorPrimary", appConfig.themeColor
+        resValue "color", "navigationColor", appConfig.navigationColor
+        resValue "color", "backgroundColor", appConfig.backgroundColor
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lintOptions {
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

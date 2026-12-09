@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.studiosstar.app",
+      "sha256_cert_fingerprints": [
+        "73:9D:A4:BE:2A:84:BB:64:BB:C5:78:71:DC:8E:99:AF:CF:14:0D:99:47:81:81:43:EF:F1:87:A5:12:6E:5E:53"
+      ]
+    }
+  }
+]

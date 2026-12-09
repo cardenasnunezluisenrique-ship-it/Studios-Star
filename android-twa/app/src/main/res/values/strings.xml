@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assetStatements">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {
+                \"namespace\": \"web\",
+                \"site\": \"https://ais-pre-k3hnyzzkvjgkm7ywscypt7-567722766603.us-west1.run.app\"
+            }
+        },
+        {
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {
+                \"namespace\": \"web\",
+                \"site\": \"https://ais-dev-k3hnyzzkvjgkm7ywscypt7-567722766603.us-west1.run.app\"
+            }
+        }]
+    </string>
+</resources>
