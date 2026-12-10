@@ -4865,18 +4865,22 @@ Entrega un paquete accionable para publicar anuncios gráficos y videos comercia
     });
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`Studios Star server running on http://0.0.0.0:${PORT}`);
-    if (
-      parseValidatedDiscordWebhookUrl(process.env.DISCORD_WEBHOOK_URL || '') ||
-      (Boolean((process.env.DISCORD_BOT_TOKEN || '').trim()) && Boolean(getValidatedDiscordChannelId()))
-    ) {
-      void processDueDiscordAnnouncements();
-    }
-    setInterval(() => {
-      void processDueDiscordAnnouncements();
-    }, 15_000);
-  });
+    if (!process.env.VERCEL) {
+    httpServer.listen(PORT, '0.0.0.0', () => {
+      console.log(`Studios Star server running on http://0.0.0:${PORT}`);
+      if (
+        parseValidatedDiscordWebhookUrl(process.env.DISCORD_WEBHOOK_URL || '') ||
+        (Boolean((process.env.DISCORD_BOT_TOKEN || '').trim()) && Boolean(getValidatedDiscordChannelId()))
+      ) {
+        void processDueDiscordAnnouncements();
+      }
+      setInterval(() => {
+        void processDueDiscordAnnouncements();
+      }, 15_000);
+    });
+  }
 }
 
 void startServer();
+
+export default app;
