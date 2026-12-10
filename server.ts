@@ -1525,8 +1525,9 @@ function sanitizeGeneratedSvg(rawSvg: string, width: number, height: number): st
   return svg;
 }
 
-async function startServer() {
-  const app = express();
+const app = express();
+export async function startServer() {
+  
 
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
